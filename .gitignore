@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node.js
+node_modules/
+dist/
+build/
+.next/
+npm-debug.log*
+
+# Machine learning artifacts
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.pth
+mlruns/
+
+# Logs and runtime data
+*.log
+logs/
+*.pid
+
+# Local databases
+*.db
+*.sqlite3
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+.cache/
+
+# Docker local overrides
+docker-compose.override.yml
