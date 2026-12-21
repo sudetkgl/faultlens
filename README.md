@@ -1,5 +1,10 @@
 # FaultLens
 
+![Backend CI](https://github.com/sudetkgl/faultlens/actions/workflows/backend-ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688)
+![Status](https://img.shields.io/badge/Status-In%20Development-orange)
+
 ### AI-Powered Incident Intelligence & Root Cause Analysis Platform
 
 FaultLens is an intelligent observability platform designed to detect
@@ -40,7 +45,7 @@ insights and reduce the time required to diagnose system failures.
 
 Currently under active development.
 
-**Current phase:** Project Initialization
+**Current phase:** Backend Foundation & Continuous Integration
 
 ## Author
 
