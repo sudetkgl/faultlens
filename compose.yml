@@ -1,0 +1,54 @@
+name: faultlens
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: runtime
+
+    image: faultlens-backend:0.1.0
+    container_name: faultlens-backend
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    environment:
+      APP_NAME: FaultLens
+      APP_VERSION: "0.1.0"
+      ENVIRONMENT: production
+      DEBUG: "False"
+      LOG_LEVEL: INFO
+      API_V1_PREFIX: /api/v1
+
+    restart: unless-stopped
+
+    init: true
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 100
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - faultlens-network
+
+networks:
+  faultlens-network:
+    driver: bridge

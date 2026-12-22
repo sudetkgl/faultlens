@@ -1,0 +1,57 @@
+# Version control
+.git/
+.github/
+.gitignore
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+
+# Testing artifacts
+.coverage
+htmlcov/
+backend/tests/
+tests/
+
+# Frontend
+frontend/
+**/node_modules/
+
+# Documentation
+docs/
+screenshots/
+README.md
+
+# IDE and operating system
+.vscode/
+.idea/
+**/.DS_Store
+
+# Runtime files
+**/*.log
+logs/
+tmp/
+temp/
+
+# Other project modules
+benchmarks/
+simulations/
+ml_engine/
+microservices/
+observability/
+infrastructure/
