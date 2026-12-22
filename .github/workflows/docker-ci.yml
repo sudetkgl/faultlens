@@ -1,0 +1,80 @@
+name: Docker CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docker-validation:
+    name: Build & Validate Container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build Docker image
+        run: docker compose build
+
+      - name: Start services
+        run: docker compose up -d --wait --wait-timeout 120
+
+      - name: Verify API response
+        run: |
+          curl -fsS http://127.0.0.1:8000/api/v1/health
+
+      - name: Verify container health
+        run: |
+          STATUS=$(docker inspect \
+            --format '{{.State.Health.Status}}' \
+            faultlens-backend)
+
+          test "$STATUS" = "healthy"
+
+      - name: Verify non-root user
+        run: |
+          USER_ID=$(docker compose exec -T backend id -u)
+          test "$USER_ID" = "10001"
+
+      - name: Verify read-only filesystem
+        run: |
+          STATUS=$(docker inspect \
+            --format '{{.HostConfig.ReadonlyRootfs}}' \
+            faultlens-backend)
+
+          test "$STATUS" = "true"
+
+          if docker compose exec -T backend touch /app/security_test.txt; then
+            echo "Security check failed"
+            exit 1
+          fi
+
+      - name: Verify temporary storage
+        run: |
+          docker compose exec -T backend touch /tmp/security_test.txt
+          docker compose exec -T backend rm /tmp/security_test.txt
+
+      - name: Display container resource usage
+        run: docker stats --no-stream faultlens-backend
+
+      - name: Display container logs
+        if: always()
+        run: docker compose logs
+
+      - name: Stop and remove containers
+        if: always()
+        run: docker compose down --remove-orphans
