@@ -1,0 +1,52 @@
+# Stage 1: Build dependencies
+FROM python:3.12-slim AS builder
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+
+RUN python -m venv /opt/venv
+
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY microservices/requirements.txt .
+
+RUN python -m pip install --upgrade pip \
+    && python -m pip install -r requirements.txt
+
+# Stage 2: Runtime environment
+FROM python:3.12-slim AS runtime
+
+LABEL org.opencontainers.image.title="FaultLens Microservices" \
+      org.opencontainers.image.description="Distributed failure simulation services" \
+      org.opencontainers.image.version="0.1.0" \
+      org.opencontainers.image.source="https://github.com/sudetkgl/faultlens"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    ENVIRONMENT=production \
+    LOG_LEVEL=INFO
+
+WORKDIR /app
+
+# Create a non-root user
+RUN groupadd --gid 10001 faultlens \
+    && useradd --uid 10001 \
+       --gid faultlens \
+       --create-home \
+       --shell /usr/sbin/nologin \
+       faultlens
+
+# Copy dependencies
+COPY --from=builder /opt/venv /opt/venv
+
+# Copy microservice source code
+COPY --chown=faultlens:faultlens microservices ./microservices
+
+USER faultlens
+
+EXPOSE 8001 8002
+
+CMD ["python", "-m", "uvicorn", "microservices.user_service.main:app", "--host", "0.0.0.0", "--port", "8001"]

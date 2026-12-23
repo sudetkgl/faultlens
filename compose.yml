@@ -49,6 +49,134 @@ services:
     networks:
       - faultlens-network
 
+  user-service:
+    build:
+      context: .
+      dockerfile: microservices/Dockerfile
+      target: runtime
+
+    image: faultlens-microservices:0.1.0
+    container_name: faultlens-user-service
+
+    command:
+      - python
+      - -m
+      - uvicorn
+      - microservices.user_service.main:app
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8001"
+
+    ports:
+      - "127.0.0.1:8001:8001"
+
+    environment:
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+
+    restart: unless-stopped
+    init: true
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - faultlens-network
+
+  order-service:
+    image: faultlens-microservices:0.1.0
+    container_name: faultlens-order-service
+
+    command:
+      - python
+      - -m
+      - uvicorn
+      - microservices.order_service.main:app
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8002"
+
+    ports:
+      - "127.0.0.1:8002:8002"
+
+    environment:
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      USER_SERVICE_URL: http://user-service:8001
+
+    depends_on:
+      user-service:
+        condition: service_healthy
+
+    restart: unless-stopped
+    init: true
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - faultlens-network
+
 networks:
   faultlens-network:
     driver: bridge

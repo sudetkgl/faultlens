@@ -26,6 +26,7 @@ venv/
 .coverage
 htmlcov/
 backend/tests/
+microservices/tests/
 tests/
 
 # Frontend
@@ -52,6 +53,5 @@ temp/
 benchmarks/
 simulations/
 ml_engine/
-microservices/
 observability/
 infrastructure/
